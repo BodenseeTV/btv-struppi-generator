@@ -19,6 +19,11 @@ from generated import SendungComplexType, TerminComplexType, TermintypSimpleType
 
 TZ = ZoneInfo("Europe/Zurich")
 
+def truncate(text: str, max_len: int = 36, suffix: str = "...") -> str:
+    if len(text) <= max_len:
+        return text
+    return text[: max(0, max_len - len(suffix))] + suffix
+
 def map_excel_to_xml(excel: BytesIO, start_date: datetime, end_date: datetime):
     df = pd.read_excel(excel,
                        header=1,
@@ -126,8 +131,12 @@ def map_excel_to_xml(excel: BytesIO, start_date: datetime, end_date: datetime):
                         alias=[
                             AliasComplexType(
                                 titelart=TitelartSimpleType.TITEL,
+                                aliastitel=truncate(sendung_s["Thema"], 36, "..."),
+                            ),
+                            AliasComplexType(
+                                titelart=TitelartSimpleType.ORIGINALTITEL,
                                 aliastitel=sendung_s["Thema"],
-                            )
+                            ),
                         ],
                         episoden=[
                             EpisodeComplexType(
